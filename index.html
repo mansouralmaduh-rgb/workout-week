@@ -427,8 +427,10 @@ $('mg').innerHTML=TG.map(([k,l,u,t])=>card(l,z[k],u,t,pv[k])).join('')+card('ا�
 const nx=z.d?Math.ceil((new Date(z.d+'T00:00').getTime()+28*864e5-Date.now())/864e5):0;$('mn2').textContent=!z.d?'سجّلي أول قياس من تقرير الجهاز، وبعدها كل 4 أسابيع.':nx>0?`القياس الجاي بعد ${nx} يوم، على نفس الجهاز، الصبح وقبل الأكل.`:'حان وقت القياس الجديد! نفس الجهاز، الصبح وقبل الأكل.';
 $('ml2').innerHTML=L2.slice().reverse().map(m=>`<tr><td>${m.d}</td>${TG.map(([k])=>`<td>${m[k]??''}</td>`).join('')}<td><button data-del="${m.d}" aria-label="حذف قياس ${m.d}">✕</button></td></tr>`).join('')};
 $('mo').onclick=()=>{$('md').value=today();$('ms').showModal();msr()};$('mx').onclick=()=>$('ms').close();
-$('mfm').onsubmit=e=>{e.preventDefault();const m={d:$('md').value||today()};for(const [k] of TG){const v=parseFloat($('m'+k).value);if(v>0)m[k]=v}if(Object.keys(m).length<2)return;S.ms=[...(S.ms||[]).filter(x=>x.d!==m.d),m];put('prefs');for(const [k] of TG)$('m'+k).value='';msr()};
+$('mfm').onsubmit=e=>{e.preventDefault();const m={d:$('md').value||today()};for(const [k] of TG){const v=parseFloat($('m'+k).value);if(v>0)m[k]=v}if(Object.keys(m).length<2)return;S.ms=[...(S.ms||[]).filter(x=>x.d!==m.d),{...((S.ms||[]).find(x=>x.d===m.d)||{}),...m}];put('prefs');for(const [k] of TG)$('m'+k).value='';msr()};
 $('ml2').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.ok){S.ms=(S.ms||[]).filter(x=>x.d!==b.dataset.del);put('prefs');msr()}else{b.dataset.ok=1;b.textContent='متأكدة؟'}};
+// قياس جاهز من الرابط (#m=التاريخ,الوزن,الخصر,الورك,الدهون,الحشوية): يُحفظ على الجهاز فقط ولا يُرسل للموقع
+{const h=(location.hash.match(/^#m=(\d{4}-\d\d-\d\d(?:,[\d.]*){5})$/)||[])[1];if(h&&S.imp!==h){const a=h.split(','),m={...((S.ms||[]).find(x=>x.d===a[0])||{}),d:a[0]};TG.forEach(([k],i)=>{const v=parseFloat(a[i+1]);if(v>0)m[k]=v});S.ms=[...(S.ms||[]).filter(x=>x.d!==m.d),m];S.imp=h;put('prefs');setTimeout(()=>$('mo').click(),300)}}
 $('lo').onclick=()=>{$('lg').showModal();fw=0;track()};$('lx').onclick=()=>$('lg').close();
 
 // الأغاني
